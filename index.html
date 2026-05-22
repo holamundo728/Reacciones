@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tipos de Reacción</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f5f7fa; color: #222; padding: 16px; }
+h1 { font-size: 17px; font-weight: 700; color: #1F4E79; margin-bottom: 2px; }
+.subtitle { font-size: 12px; color: #999; margin-bottom: 20px; }
+.section-label { font-size: 10px; color: #aaa; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; font-weight: 700; }
+.tipo-btn { padding: 7px 16px; border-radius: 20px; font-size: 12px; cursor: pointer; border: 1.5px solid #ddd; background: #fff; color: #666; transition: all 0.15s; display: inline-block; margin: 3px; }
+.tipo-btn.on-all { background: #1F4E79; color: #fff; border-color: #1F4E79; font-weight: 600; }
+.tipo-btn.on-p { background: #E6F1FB; color: #0C447C; border-color: #378ADD; font-weight: 600; }
+.tipo-btn.on-s { background: #EAF3DE; color: #27500A; border-color: #639922; font-weight: 600; }
+.tipo-btn.on-t { background: #FAEEDA; color: #633806; border-color: #BA7517; font-weight: 600; }
+.tipo-btn.on-e { background: #FBEAF0; color: #4B1528; border-color: #D4537E; font-weight: 600; }
+.insight-box { background: #fff; border-radius: 10px; padding: 14px 16px; border-left: 4px solid #1F4E79; box-shadow: 0 1px 4px rgba(0,0,0,0.06); font-size: 13px; color: #444; line-height: 1.6; margin-top: 16px; }
+.legend-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer; transition: background 0.1s; margin-bottom: 4px; }
+.legend-item:hover { background: #f0f0f0; }
+.legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.legend-name { font-size: 12px; color: #444; flex: 1; }
+.legend-val { font-size: 12px; font-weight: 700; }
+.legend-pct { font-size: 11px; color: #aaa; margin-left: 2px; }
+</style>
+</head>
+<body>
+
+<h1>Tipos de Reacción en Alcoholes</h1>
+<p class="subtitle">¿Qué reacciones predominan según el tipo de alcohol?</p>
+
+<div style="margin-bottom:16px;">
+  <div class="section-label">Tipo de alcohol</div>
+  <div id="tipoFiltros"></div>
+</div>
+
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px; align-items:center;">
+  <div style="background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,0.07); position:relative;">
+    <canvas id="donutChart" width="320" height="320" style="width:100%;height:auto;"></canvas>
+    <div id="centerLabel" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;">
+      <div id="centerNum" style="font-size:32px;font-weight:700;color:#1F4E79;"></div>
+      <div style="font-size:11px;color:#aaa;">reacciones</div>
+    </div>
+  </div>
+  <div style="background:#fff; border-radius:12px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,0.07);">
+    <div class="section-label" style="margin-bottom:10px;">Detalle</div>
+    <div id="legendBox"></div>
+  </div>
+</div>
+
+<div class="insight-box" id="insightBox"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const DATA = [
+  {tipo:'p',reaccion:'SN2'},{tipo:'p',reaccion:'SN2'},{tipo:'p',reaccion:'Oxidación'},
+  {tipo:'p',reaccion:'Oxidación'},{tipo:'p',reaccion:'Eliminación'},{tipo:'p',reaccion:'Esterificación'},
+  {tipo:'p',reaccion:'Ácido-base'},{tipo:'p',reaccion:'SN2'},{tipo:'p',reaccion:'SN1'},
+  {tipo:'p',reaccion:'Eliminación'},{tipo:'p',reaccion:'Esterificación'},{tipo:'p',reaccion:'Ácido-base'},
+  {tipo:'p',reaccion:'Esterificación'},{tipo:'p',reaccion:'SN2'},{tipo:'p',reaccion:'Eliminación'},
+  {tipo:'p',reaccion:'Oxidación'},{tipo:'p',reaccion:'SN1'},{tipo:'p',reaccion:'Ácido-base'},
+  {tipo:'p',reaccion:'Esterificación'},{tipo:'p',reaccion:'Esterificación'},{tipo:'p',reaccion:'Oxidación'},
+  {tipo:'p',reaccion:'Esterificación'},{tipo:'p',reaccion:'Esterificación'},{tipo:'p',reaccion:'Aminación'},
+  {tipo:'p',reaccion:'Adición'},{tipo:'p',reaccion:'Esterificación'},{tipo:'p',reaccion:'Sustitución'},
+  {tipo:'p',reaccion:'Eterificación'},{tipo:'p',reaccion:'Oxidación'},{tipo:'p',reaccion:'Nitración'},
+  {tipo:'p',reaccion:'Transesterificación'},
+  {tipo:'s',reaccion:'SN1'},{tipo:'s',reaccion:'SN1'},{tipo:'s',reaccion:'Oxidación'},
+  {tipo:'s',reaccion:'Eliminación'},{tipo:'s',reaccion:'Esterificación'},{tipo:'s',reaccion:'SN2'},
+  {tipo:'s',reaccion:'Sustitución'},{tipo:'s',reaccion:'Sustitución'},{tipo:'s',reaccion:'Oxidación'},
+  {tipo:'s',reaccion:'Oxidación'},{tipo:'s',reaccion:'Eliminación'},{tipo:'s',reaccion:'Esterificación'},
+  {tipo:'t',reaccion:'SN1'},{tipo:'t',reaccion:'SN1'},{tipo:'t',reaccion:'Eliminación'},
+  {tipo:'t',reaccion:'Esterificación'},{tipo:'t',reaccion:'Ácido-base'},{tipo:'t',reaccion:'Eliminación'},
+  {tipo:'t',reaccion:'Eliminación'},{tipo:'t',reaccion:'Sustitución'},{tipo:'t',reaccion:'Sustitución'},
+  {tipo:'t',reaccion:'Oxidación'},{tipo:'t',reaccion:'Esterificación'},{tipo:'t',reaccion:'Sustitución'},
+  {tipo:'e',reaccion:'Oxidación'},{tipo:'e',reaccion:'Esterificación'},{tipo:'e',reaccion:'Ácido-base'},
+  {tipo:'e',reaccion:'Oxidación'},{tipo:'e',reaccion:'Esterificación'},{tipo:'e',reaccion:'SN2'},
+];
+
+const REAC_COLORS = {
+  'SN1':'#D85A30','SN2':'#1F4E79','Oxidación':'#BA7517',
+  'Eliminación':'#AA44CC','Esterificación':'#1D9E75',
+  'Sustitución':'#D4537E','Ácido-base':'#534AB7',
+  'Eterificación':'#3B6D11','Aminación':'#888780',
+  'Adición':'#7F77DD','Nitración':'#5F5E5A',
+  'Transesterificación':'#0F6E56',
+};
+
+let currentTipo = 'all';
+let chartInstance = null;
+
+function buildFiltros(){
+  const c = document.getElementById('tipoFiltros'); c.innerHTML='';
+  [['all','Todos','on-all'],['p','Primario','on-p'],['s','Secundario','on-s'],['t','Terciario','on-t'],['e','Especial','on-e']].forEach(([key,label,cls])=>{
+    const btn = document.createElement('span');
+    btn.className = 'tipo-btn '+(key===currentTipo?cls:'');
+    btn.textContent = label;
+    btn.onclick = ()=>{ currentTipo=key; buildFiltros(); render(); };
+    c.appendChild(btn);
+  });
+}
+
+function getFiltered(){
+  return currentTipo==='all' ? DATA : DATA.filter(d=>d.tipo===currentTipo);
+}
+
+function countBy(arr){
+  const c={};
+  arr.forEach(d=>{ c[d.reaccion]=(c[d.reaccion]||0)+1; });
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]);
+}
+
+function render(){
+  const filtered = getFiltered();
+  const counts = countBy(filtered);
+  const total = filtered.length;
+
+  document.getElementById('centerNum').textContent = total;
+
+  const labels = counts.map(x=>x[0]);
+  const values = counts.map(x=>x[1]);
+  const colors = labels.map(l=>REAC_COLORS[l]||'#aaa');
+
+  if(chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(document.getElementById('donutChart').getContext('2d'),{
+    type:'doughnut',
+    data:{
+      labels,
+      datasets:[{
+        data: values,
+        backgroundColor: colors.map(c=>c+'DD'),
+        borderColor: '#fff',
+        borderWidth: 3,
+        hoverOffset: 10,
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:true,
+      cutout:'62%',
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          callbacks:{
+            label: ctx=>' '+ctx.label+': '+ctx.raw+' ('+Math.round(ctx.raw/total*100)+'%)'
+          }
+        }
+      },
+      animation:{ animateRotate:true, duration:600 }
+    }
+  });
+
+  // Legend
+  const legendHtml = counts.map(([reac,cnt])=>{
+    const color = REAC_COLORS[reac]||'#aaa';
+    const pct = Math.round(cnt/total*100);
+    return `<div class="legend-item">
+      <div class="legend-dot" style="background:${color}"></div>
+      <span class="legend-name">${reac}</span>
+      <span class="legend-val" style="color:${color}">${cnt}</span>
+      <span class="legend-pct">(${pct}%)</span>
+    </div>`;
+  }).join('');
+  document.getElementById('legendBox').innerHTML = legendHtml;
+
+  // Insight
+  const top = counts[0];
+  const second = counts[1];
+  document.getElementById('insightBox').innerHTML =
+    `La reacción más frecuente es <b style="color:${REAC_COLORS[top[0]]||'#222'}">${top[0]}</b> con <b>${top[1]}</b> reacciones (${Math.round(top[1]/total*100)}% del total)${second?`, seguida de <b style="color:${REAC_COLORS[second[0]]||'#222'}">${second[0]}</b> con <b>${second[1]}</b>`:''}. Total: <b>${total} reacciones</b>.`;
+}
+
+buildFiltros();
+render();
+</script>
+</body>
+</html>
